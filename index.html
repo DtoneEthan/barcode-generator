@@ -229,6 +229,11 @@
         <label for="displayValue">显示文字 / Display text</label>
       </div>
       <hr class="divider" />
+      <hr class="divider" />
+      <div class="field">
+        <label>图像分辨率 (DPI) <span class="hint">影响 PNG 导出打印尺寸，默认 300（印刷标准）</span></label>
+        <input type="number" id="dpi" value="300" min="72" max="1200" step="1" />
+      </div>
       <div class="grid2">
         <div class="field"><label>条颜色 / Bar</label>
           <div class="colorfield"><input type="color" id="lineColor" value="#111827" /><input type="text" id="lineColorHex" value="#111827" /></div></div>
@@ -260,6 +265,10 @@
       <div class="field"><label>静区边距 <span class="hint">模块数</span></label>
         <input type="number" id="qrMargin" value="4" min="0" max="16" step="1" /></div>
       <hr class="divider" />
+      <div class="field">
+        <label>图像分辨率 (DPI) <span class="hint">影响 PNG 导出打印尺寸</span></label>
+        <input type="number" id="qrDpi" value="300" min="72" max="1200" step="1" />
+      </div>
       <div class="grid2">
         <div class="field"><label>前景色 / Dark</label>
           <div class="colorfield"><input type="color" id="qrDark" value="#000000" /><input type="text" id="qrDarkHex" value="#000000" /></div></div>
@@ -308,6 +317,10 @@
       <div class="field" id="batchCellField" style="display:none">
         <label>模块大小 <span class="hint">px</span></label>
         <input type="number" id="batchCell" value="4" min="1" max="16" step="1" />
+      </div>
+      <div class="field">
+        <label>图像分辨率 (DPI) <span class="hint">影响 PNG ZIP 导出打印尺寸</span></label>
+        <input type="number" id="batchDpi" value="300" min="72" max="1200" step="1" />
       </div>
       <button class="primary" id="batchGen" style="width:100%;margin-top:6px">生成 / Generate</button>
     </div>
@@ -414,7 +427,7 @@
   function slug(s) { return String(s).replace(/[^\w.-]+/g, "_").slice(0, 40) || "code"; }
 
   /* Convert an SVG string to a PNG blob via canvas */
-  function svgToPngBlob(svgString, cb) {
+  function svgToPngBlob(svgString, cb, dpi) {
     var img = new Image();
     var svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
     var url = URL.createObjectURL(svgBlob);
@@ -424,11 +437,87 @@
       var ctx = canvas.getContext("2d");
       ctx.drawImage(img, 0, 0);
       URL.revokeObjectURL(url);
-      canvas.toBlob(function (b) { cb(b); }, "image/png");
+      canvas.toBlob(function (b) {
+        if (!b) { cb(null); return; }
+        if (dpi && dpi !== 96) { injectDpi(b, dpi, cb); } else { cb(b); }
+      }, "image/png");
     };
     img.onerror = function () { URL.revokeObjectURL(url); cb(null); };
     img.src = url;
   }
+
+  /* Inject pHYs chunk into PNG binary for DPI metadata */
+  function injectDpi(pngBlob, dpi, cb) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var buf = reader.result; // ArrayBuffer
+      var bytes = new Uint8Array(buf);
+      /* PNG signature: 8 bytes */
+      /* Find IEND chunk (last chunk before end) to insert pHYs before it */
+      var len = bytes.length;
+      /* Scan for IEND */
+      var iendPos = -1;
+      for (var i = 8; i < len - 8; ) {
+        var cLen = (bytes[i] << 24) | (bytes[i+1] << 16) | (bytes[i+2] << 8) | bytes[i+3];
+        var cType = String.fromCharCode(bytes[i+4], bytes[i+5], bytes[i+6], bytes[i+7]);
+        if (cType === "IEND") { iendPos = i; break; }
+        i += 12 + cLen; // 4(len) + 4(type) + data + 4(crc)
+      }
+      if (iendPos < 0) { cb(pngBlob); return; } /* fallback */
+
+      /* Build pHYs chunk: 9 bytes of data + 4 CRC = 13 bytes total overhead
+         Data: 4 bytes X ppm, 4 bytes Y ppm, 1 byte unit (1 = meter) */
+      var ppm = Math.round(dpi / 0.0254); // dots per inch -> pixels per meter
+      var phyData = new Uint8Array([
+        (ppm >>> 24) & 0xff, (ppm >>> 16) & 0xff, (ppm >>> 8) & 0xff, ppm & 0xff,
+        (ppm >>> 24) & 0xff, (ppm >>> 16) & 0xff, (ppm >>> 8) & 0xff, ppm & 0xff,
+        0x01  // unit = meter
+      ]);
+
+      /* Calculate CRC over type(4) + data */
+      var crcInput = new Uint8Array([0x70,0x48,0x59,0x73].concat(Array.from(phyData))); // "pHYs"
+      var crcVal = crc32(crcInput);
+
+      var phyChunk = new Uint8Array([
+        0, 0, 0, 9,                          // length = 9
+        0x70, 0x48, 0x59, 0x73,              // type = "pHYs"
+      ].concat(
+        Array.from(phyData),
+        [(crcVal >>> 24) & 0xff, (crcVal >>> 16) & 0xff,
+         (crcVal >>> 8) & 0xff, crcVal & 0xff]
+      ));
+
+      /* Insert before IEND */
+      var out = new Uint8Array(len + 21); // original + pHYs chunk (21 bytes: 4+4+9+4)
+      out.set(bytes.subarray(0, iendPos), 0);
+      out.set(phyChunk, iendPos);
+      out.set(bytes.subarray(iendPos), iendPos + 21);
+      cb(new Blob([out], { type: "image/png" }));
+    };
+    reader.readAsArrayBuffer(pngBlob);
+  }
+
+  /* CRC32 table & calc (for pHYs chunk) */
+  var _crcTable = null;
+  function makeCrcTable() {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) { c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1); }
+      t[n] = c >>> 0;
+    }
+    return t;
+  }
+  function crc32(buf) {
+    if (!_crcTable) _crcTable = makeCrcTable();
+    var crc = 0xffffffff;
+    for (var i = 0; i < buf.length; i++) { crc = _crcTable[(crc ^ buf[i]) & 0xff] ^ (crc >>> 8); }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function getDpi() { return parseInt(el("dpi").value, 10) || 300; }
+  function getQrDpi() { return parseInt(el("qrDpi").value, 10) || 300; }
+  function getBatchDpi() { return parseInt(el("batchDpi").value, 10) || 300; }
 
   /* ============ QR builder (manual SVG for full color control) ============ */
   function buildQrSvg(data, opts) {
@@ -573,13 +662,18 @@
   el("dlPng").addEventListener("click", function () {
     if (currentMode === "qr") {
       if (!lastQrSvgString) return;
-      svgToPngBlob(lastQrSvgString, function (blob) { if (blob) downloadBlob(blob, "qrcode.png"); });
+      svgToPngBlob(lastQrSvgString, function (blob) { if (blob) downloadBlob(blob, "qrcode.png"); }, getQrDpi());
     } else {
       if (!lastBarcodeSvg) return;
       var canvas = el("exportCanvas");
       try {
         JsBarcode(canvas, el("data").value, barcodeOptions());
-        canvas.toBlob(function (blob) { if (blob) downloadBlob(blob, "barcode-" + fmtSel.value + ".png"); }, "image/png");
+        canvas.toBlob(function (blob) {
+          if (!blob) return;
+          var dpi = getDpi();
+          if (dpi !== 96) { injectDpi(blob, dpi, function(b) { if (b) downloadBlob(b, "barcode-" + fmtSel.value + ".png"); }); }
+          else { downloadBlob(blob, "barcode-" + fmtSel.value + ".png"); }
+        }, "image/png");
       } catch (e) {
         el("error").style.display = "block";
         el("error").textContent = "⚠ PNG 导出失败：" + (e.message || e);
@@ -719,6 +813,7 @@
     var btn = el("dlZipPng"), orig = btn.textContent;
     btn.disabled = true; btn.textContent = "转换中… 0/" + ok.length;
     var zip = new JSZip(), used = {}, done = 0;
+    var batchDpiVal = getBatchDpi();
     var tasks = ok.map(function (it, i) {
       return new Promise(function (resolve) {
         svgToPngBlob(it.svg, function (blob) {
@@ -728,7 +823,7 @@
             zip.file(base + ".png", blob);
           }
           resolve();
-        });
+        }, batchDpiVal);
       });
     });
     Promise.all(tasks).then(function () {
