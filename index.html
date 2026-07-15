@@ -32,8 +32,19 @@
     padding: 22px 24px 0;
     box-shadow: var(--shadow);
   }
+  .head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
   header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .3px; }
   header p { margin: 4px 0 14px; font-size: 13px; opacity: .9; }
+  .lang-toggle {
+    flex: 0 0 auto;
+    appearance: none; cursor: pointer;
+    background: rgba(255,255,255,.18); color: #fff;
+    border: 1px solid rgba(255,255,255,.35);
+    font-size: 13px; font-weight: 700; font-family: inherit;
+    padding: 8px 14px; border-radius: 999px;
+    transition: background .15s;
+  }
+  .lang-toggle:hover { background: rgba(255,255,255,.3); }
   .tabs { display: flex; gap: 4px; }
   .tab {
     appearance: none; border: 0; cursor: pointer;
@@ -78,6 +89,7 @@
     margin-bottom: 6px;
     color: var(--ink);
   }
+  .field label span.lbl { display: inline; }
   .field .hint { font-weight: 400; color: var(--muted); font-size: 12px; }
   select, input[type="text"], input[type="number"], textarea {
     width: 100%;
@@ -179,12 +191,17 @@
 </head>
 <body>
 <header>
-  <h1>条形码 & 二维码生成器</h1>
-  <p>Barcode &amp; QR Generator · 20+ 条码格式 · 二维码 · 批量生成 · 纯前端，数据不上传</p>
+  <div class="head-row">
+    <div>
+      <h1 data-i18n="appTitle">条形码 &amp; 二维码生成器</h1>
+      <p data-i18n="appSubtitle">20+ 条码格式 · 二维码 · 批量生成 · 纯前端，数据不上传</p>
+    </div>
+    <button class="lang-toggle" id="langToggle">EN</button>
+  </div>
   <div class="tabs">
-    <button class="tab active" data-mode="barcode">条形码</button>
-    <button class="tab" data-mode="qr">二维码</button>
-    <button class="tab" data-mode="batch">批量生成</button>
+    <button class="tab active" data-mode="barcode" data-i18n="tabBarcode">条形码</button>
+    <button class="tab" data-mode="qr" data-i18n="tabQr">二维码</button>
+    <button class="tab" data-mode="batch" data-i18n="tabBatch">批量生成</button>
   </div>
 </header>
 
@@ -193,106 +210,112 @@
   <section class="panel" id="settingsPanel">
     <!-- ---- Barcode settings ---- -->
     <div id="barcodeSettings">
-      <h2>设置 / Settings</h2>
+      <h2 data-i18n="settings">设置 / Settings</h2>
       <div class="field">
-        <label>条形码格式 <span class="hint" id="fmtHint"></span></label>
+        <label><span class="lbl" data-i18n="barcodeFormat">条形码格式</span> <span class="hint" id="fmtHint"></span></label>
         <select id="format"></select>
       </div>
       <div class="field">
-        <label>内容 / Data</label>
-        <input type="text" id="data" placeholder="输入要编码的内容" autocomplete="off" />
+        <label><span class="lbl" data-i18n="dataLabel">内容 / Data</span></label>
+        <input type="text" id="data" placeholder="" autocomplete="off" data-i18n-ph="dataPh" />
       </div>
       <hr class="divider" />
-      <h2>外观 / Appearance</h2>
+      <h2 data-i18n="appearance">外观 / Appearance</h2>
       <div class="grid2">
-        <div class="field"><label>条宽 (模块) <span class="hint">px</span></label>
+        <div class="field"><label><span class="lbl" data-i18n="barWidth">条宽 (模块)</span> <span class="hint">px</span></label>
           <input type="number" id="barWidth" value="2" min="1" max="10" step="1" /></div>
-        <div class="field"><label>高度 <span class="hint">px</span></label>
+        <div class="field"><label><span class="lbl" data-i18n="height">高度</span> <span class="hint">px</span></label>
           <input type="number" id="height" value="100" min="10" max="400" step="5" /></div>
       </div>
       <div class="grid2">
-        <div class="field"><label>边距 <span class="hint">px</span></label>
+        <div class="field"><label><span class="lbl" data-i18n="margin">边距</span> <span class="hint">px</span></label>
           <input type="number" id="margin" value="10" min="0" max="60" step="1" /></div>
-        <div class="field"><label>字号 <span class="hint">px</span></label>
+        <div class="field"><label><span class="lbl" data-i18n="fontSize">字号</span> <span class="hint">px</span></label>
           <input type="number" id="fontSize" value="18" min="8" max="48" step="1" /></div>
       </div>
-      <div class="field"><label>文字间距 <span class="hint">px</span></label>
+      <div class="field"><label><span class="lbl" data-i18n="textMargin">文字间距</span> <span class="hint">px</span></label>
         <input type="number" id="textMargin" value="2" min="0" max="40" step="1" /></div>
       <div class="grid2">
-        <div class="field"><label>文字位置</label>
-          <select id="textPosition"><option value="bottom">下方 / bottom</option><option value="top">上方 / top</option></select></div>
-        <div class="field"><label>文字对齐</label>
-          <select id="textAlign"><option value="center">居中</option><option value="left">左</option><option value="right">右</option></select></div>
+        <div class="field"><label><span class="lbl" data-i18n="textPosition">文字位置</span></label>
+          <select id="textPosition">
+            <option value="bottom" data-i18n="posBottom">下方 / bottom</option>
+            <option value="top" data-i18n="posTop">上方 / top</option>
+          </select></div>
+        <div class="field"><label><span class="lbl" data-i18n="textAlign">文字对齐</span></label>
+          <select id="textAlign">
+            <option value="center" data-i18n="alignCenter">居中</option>
+            <option value="left" data-i18n="alignLeft">左</option>
+            <option value="right" data-i18n="alignRight">右</option>
+          </select></div>
       </div>
       <div class="field check">
         <input type="checkbox" id="displayValue" checked />
-        <label for="displayValue">显示文字 / Display text</label>
+        <label for="displayValue" data-i18n="displayValue">显示文字 / Display text</label>
       </div>
       <hr class="divider" />
-      <hr class="divider" />
       <div class="field">
-        <label>图像分辨率 (DPI) <span class="hint">影响 PNG 导出打印尺寸，默认 300（印刷标准）</span></label>
+        <label><span class="lbl" data-i18n="dpiLabel">图像分辨率 (DPI)</span> <span class="hint" data-i18n="dpiHint">影响 PNG 导出打印尺寸，默认 300（印刷标准）</span></label>
         <input type="number" id="dpi" value="300" min="72" max="1200" step="1" />
       </div>
       <div class="grid2">
-        <div class="field"><label>条颜色 / Bar</label>
+        <div class="field"><label><span class="lbl" data-i18n="barColor">条颜色 / Bar</span></label>
           <div class="colorfield"><input type="color" id="lineColor" value="#111827" /><input type="text" id="lineColorHex" value="#111827" /></div></div>
-        <div class="field"><label>背景 / Background</label>
+        <div class="field"><label><span class="lbl" data-i18n="bgColor">背景 / Background</span></label>
           <div class="colorfield"><input type="color" id="bgColor" value="#ffffff" /><input type="text" id="bgColorHex" value="#ffffff" /></div></div>
       </div>
     </div>
 
     <!-- ---- QR settings ---- -->
     <div id="qrSettings" class="hidden">
-      <h2>设置 / Settings</h2>
+      <h2 data-i18n="settings">设置 / Settings</h2>
       <div class="field">
-        <label>内容 / Data <span class="hint">支持中文、网址、任意文本</span></label>
-        <textarea id="qrData" placeholder="输入文本、网址或任意内容" style="min-height:90px">https://github.com</textarea>
+        <label><span class="lbl" data-i18n="qrContent">内容 / Data</span> <span class="hint" data-i18n="qrContentHint">支持中文、网址、任意文本</span></label>
+        <textarea id="qrData" placeholder="" style="min-height:90px" data-i18n-ph="qrDataPh">https://github.com</textarea>
       </div>
       <hr class="divider" />
-      <h2>外观 / Appearance</h2>
+      <h2 data-i18n="appearance">外观 / Appearance</h2>
       <div class="grid2">
-        <div class="field"><label>纠错级别 <span class="hint">ECC</span></label>
+        <div class="field"><label><span class="lbl" data-i18n="eccLevel">纠错级别</span> <span class="hint">ECC</span></label>
           <select id="qrEcl">
             <option value="L">L (7%)</option>
             <option value="M" selected>M (15%)</option>
             <option value="Q">Q (25%)</option>
             <option value="H">H (30%)</option>
           </select></div>
-        <div class="field"><label>模块大小 <span class="hint">px</span></label>
+        <div class="field"><label><span class="lbl" data-i18n="moduleSize">模块大小</span> <span class="hint">px</span></label>
           <input type="number" id="qrCell" value="6" min="1" max="24" step="1" /></div>
       </div>
-      <div class="field"><label>静区边距 <span class="hint">模块数</span></label>
+      <div class="field"><label><span class="lbl" data-i18n="qrMargin">静区边距</span> <span class="hint" data-i18n="modules">模块数</span></label>
         <input type="number" id="qrMargin" value="4" min="0" max="16" step="1" /></div>
       <hr class="divider" />
       <div class="field">
-        <label>图像分辨率 (DPI) <span class="hint">影响 PNG 导出打印尺寸</span></label>
+        <label><span class="lbl" data-i18n="dpiLabel">图像分辨率 (DPI)</span> <span class="hint" data-i18n="dpiHintShort">影响 PNG 导出打印尺寸</span></label>
         <input type="number" id="qrDpi" value="300" min="72" max="1200" step="1" />
       </div>
       <div class="grid2">
-        <div class="field"><label>前景色 / Dark</label>
+        <div class="field"><label><span class="lbl" data-i18n="fgColor">前景色 / Dark</span></label>
           <div class="colorfield"><input type="color" id="qrDark" value="#000000" /><input type="text" id="qrDarkHex" value="#000000" /></div></div>
-        <div class="field"><label>背景色 / Light</label>
+        <div class="field"><label><span class="lbl" data-i18n="bgColor2">背景色 / Light</span></label>
           <div class="colorfield"><input type="color" id="qrLight" value="#ffffff" /><input type="text" id="qrLightHex" value="#ffffff" /></div></div>
       </div>
     </div>
 
     <!-- ---- Batch settings ---- -->
     <div id="batchSettings" class="hidden">
-      <h2>批量设置 / Batch</h2>
+      <h2 data-i18n="batchSettingsTitle">批量设置 / Batch</h2>
       <div class="field">
-        <label>生成类型</label>
+        <label><span class="lbl" data-i18n="genType">生成类型</span></label>
         <select id="batchType">
-          <option value="barcode">条形码 Barcode</option>
-          <option value="qr">二维码 QR Code</option>
+          <option value="barcode" data-i18n="genBarcode">条形码 Barcode</option>
+          <option value="qr" data-i18n="genQr">二维码 QR Code</option>
         </select>
       </div>
       <div class="field" id="batchFormatField">
-        <label>条形码格式 <span class="hint" id="batchFmtHint"></span></label>
+        <label><span class="lbl" data-i18n="barcodeFormat">条形码格式</span> <span class="hint" id="batchFmtHint"></span></label>
         <select id="batchFormat"></select>
       </div>
       <div class="field" id="batchEclField" style="display:none">
-        <label>纠错级别</label>
+        <label><span class="lbl" data-i18n="eccLevel">纠错级别</span></label>
         <select id="batchEcl">
           <option value="L">L (7%)</option>
           <option value="M" selected>M (15%)</option>
@@ -301,28 +324,28 @@
         </select>
       </div>
       <div class="field">
-        <label>内容列表 <span class="hint">每行一个，可粘贴多行</span></label>
+        <label><span class="lbl" data-i18n="contentList">内容列表</span> <span class="hint" data-i18n="contentListHint">每行一个，可粘贴多行</span></label>
         <textarea id="batchData" placeholder="123456789012&#10;5901234123457&#10;Hello-123&#10;https://example.com"></textarea>
       </div>
       <div class="grid2" id="batchBarStyle">
-        <div class="field"><label>条宽 <span class="hint">px</span></label>
+        <div class="field"><label><span class="lbl" data-i18n="barWidth">条宽</span> <span class="hint">px</span></label>
           <input type="number" id="batchBarWidth" value="2" min="1" max="8" step="1" /></div>
-        <div class="field"><label>高度 <span class="hint">px</span></label>
+        <div class="field"><label><span class="lbl" data-i18n="height">高度</span> <span class="hint">px</span></label>
           <input type="number" id="batchHeight" value="80" min="20" max="300" step="5" /></div>
       </div>
       <div class="field check" id="batchDisplayField">
         <input type="checkbox" id="batchDisplayValue" checked />
-        <label for="batchDisplayValue">显示文字</label>
+        <label for="batchDisplayValue" data-i18n="displayValueShort">显示文字</label>
       </div>
       <div class="field" id="batchCellField" style="display:none">
-        <label>模块大小 <span class="hint">px</span></label>
+        <label><span class="lbl" data-i18n="moduleSize">模块大小</span> <span class="hint">px</span></label>
         <input type="number" id="batchCell" value="4" min="1" max="16" step="1" />
       </div>
       <div class="field">
-        <label>图像分辨率 (DPI) <span class="hint">影响 PNG ZIP 导出打印尺寸</span></label>
+        <label><span class="lbl" data-i18n="dpiLabel">图像分辨率 (DPI)</span> <span class="hint" data-i18n="dpiHintShort">影响 PNG ZIP 导出打印尺寸</span></label>
         <input type="number" id="batchDpi" value="300" min="72" max="1200" step="1" />
       </div>
-      <button class="primary" id="batchGen" style="width:100%;margin-top:6px">生成 / Generate</button>
+      <button class="primary" id="batchGen" style="width:100%;margin-top:6px" data-i18n="genBtn">生成 / Generate</button>
     </div>
   </section>
 
@@ -330,7 +353,7 @@
   <section class="panel" id="previewPanel">
     <!-- single preview (barcode + qr) -->
     <div id="singlePreview">
-      <h2>预览 / Preview</h2>
+      <h2 data-i18n="preview">预览 / Preview</h2>
       <div class="preview">
         <div id="canvasHost"></div>
         <div id="qrHost" class="hidden"></div>
@@ -338,30 +361,31 @@
       </div>
       <div class="readout" id="readout"></div>
       <div class="actions-bar">
-        <button class="primary" id="dlPng">下载 PNG</button>
-        <button id="dlSvg">下载 SVG</button>
-        <button id="print">打印</button>
-        <button id="copy">复制 SVG 代码</button>
+        <button class="primary" id="dlPng" data-i18n="dlPng">下载 PNG</button>
+        <button id="dlSvg" data-i18n="dlSvg">下载 SVG</button>
+        <button id="print" data-i18n="printBtn">打印</button>
+        <button id="copy" data-i18n="copySvg">复制 SVG 代码</button>
       </div>
     </div>
 
     <!-- batch preview -->
     <div id="batchPreview" class="hidden">
-      <h2>批量结果 <span class="count-badge" id="batchCount">0</span></h2>
+      <h2 data-i18n="batchResult">批量结果 / Batch results <span class="count-badge" id="batchCount">0</span></h2>
       <div class="actions-bar" style="margin-top:0;margin-bottom:14px">
-        <button class="primary" id="dlZipPng" disabled>全部下载 PNG (ZIP)</button>
-        <button id="dlZipSvg" disabled>全部下载 SVG (ZIP)</button>
+        <button class="primary" id="dlZipPng" disabled data-i18n="dlZipPng">全部下载 PNG (ZIP)</button>
+        <button id="dlZipSvg" disabled data-i18n="dlZipSvg">全部下载 SVG (ZIP)</button>
       </div>
       <div class="error" id="batchError"></div>
       <div class="batch-grid" id="batchGrid"></div>
-      <div class="readout" id="batchReadout">在左侧粘贴多行内容后点击「生成」。</div>
+      <div class="readout" id="batchReadout" data-i18n="batchHint">在左侧粘贴多行内容后点击「生成」。</div>
     </div>
   </section>
 </div>
 
 <footer>
-  由 <a href="https://github.com/lindell/JsBarcode" target="_blank" rel="noopener">JsBarcode</a> +
-  <a href="https://github.com/kazuhikoarase/qrcode-generator" target="_blank" rel="noopener">qrcode-generator</a> 驱动 · 纯前端生成，数据不会上传服务器
+  <span data-i18n="authorLine">作者：许嘉汇 Ethan · 由 JsBarcode + qrcode-generator 驱动 · 纯前端生成，数据不会上传服务器</span><br/>
+  <a href="https://github.com/lindell/JsBarcode" target="_blank" rel="noopener">JsBarcode</a> +
+  <a href="https://github.com/kazuhikoarase/qrcode-generator" target="_blank" rel="noopener">qrcode-generator</a>
 </footer>
 
 <canvas id="exportCanvas" style="display:none"></canvas>
@@ -373,28 +397,156 @@
   "use strict";
   var el = function (id) { return document.getElementById(id); };
 
+  /* ============ i18n ============ */
+  var I18N = {
+    zh: {
+      appTitle: "条形码 & 二维码生成器",
+      appSubtitle: "20+ 条码格式 · 二维码 · 批量生成 · 纯前端，数据不上传",
+      tabBarcode: "条形码", tabQr: "二维码", tabBatch: "批量生成",
+      settings: "设置 / Settings",
+      barcodeFormat: "条形码格式",
+      dataLabel: "内容 / Data",
+      dataPh: "输入要编码的内容",
+      appearance: "外观 / Appearance",
+      barWidth: "条宽 (模块)", height: "高度", margin: "边距",
+      fontSize: "字号", textMargin: "文字间距",
+      textPosition: "文字位置", posBottom: "下方 / bottom", posTop: "上方 / top",
+      textAlign: "文字对齐", alignCenter: "居中", alignLeft: "左", alignRight: "右",
+      displayValue: "显示文字 / Display text",
+      dpiLabel: "图像分辨率 (DPI)",
+      dpiHint: "影响 PNG 导出打印尺寸，默认 300（印刷标准）",
+      dpiHintShort: "影响 PNG 导出打印尺寸",
+      barColor: "条颜色 / Bar", bgColor: "背景 / Background",
+      qrContent: "内容 / Data", qrContentHint: "支持中文、网址、任意文本",
+      qrDataPh: "输入文本、网址或任意内容",
+      eccLevel: "纠错级别", moduleSize: "模块大小", qrMargin: "静区边距", modules: "模块数",
+      fgColor: "前景色 / Dark", bgColor2: "背景色 / Light",
+      batchSettingsTitle: "批量设置 / Batch",
+      genType: "生成类型", genBarcode: "条形码 Barcode", genQr: "二维码 QR Code",
+      contentList: "内容列表", contentListHint: "每行一个，可粘贴多行",
+      displayValueShort: "显示文字",
+      genBtn: "生成 / Generate",
+      preview: "预览 / Preview",
+      dlPng: "下载 PNG", dlSvg: "下载 SVG", printBtn: "打印", copySvg: "复制 SVG 代码",
+      batchResult: "批量结果 / Batch results ",
+      dlZipPng: "全部下载 PNG (ZIP)", dlZipSvg: "全部下载 SVG (ZIP)",
+      batchHint: "在左侧粘贴多行内容后点击「生成」。",
+      authorLine: "作者：许嘉汇 Ethan · 由 JsBarcode + qrcode-generator 驱动 · 纯前端生成，数据不会上传服务器",
+      // dynamic
+      errBarcode: "无法生成，请检查内容与格式是否匹配",
+      errQr: "内容过长或无法编码，请降低纠错级别或减少内容",
+      errPng: "PNG 导出失败：",
+      msgEnterBarcode: "请输入内容以生成条形码",
+      msgEnterQr: "请输入内容以生成二维码",
+      msgEnterLine: "请输入至少一行内容。",
+      msgMaxBatch: "一次最多生成 500 个，当前 ",
+      msgMaxBatch2: " 行，仅处理前 500 个。",
+      readoutFmtPrefix: "格式 ", readoutLen: " · 内容长度 ",
+      readoutQrPrefix: "二维码 · 纠错 ", readoutQrLen: " · 内容长度 ",
+      successPrefix: "成功 ", successMismatch: " 个（部分内容与所选格式不匹配）",
+      successSuffix: " 个"
+    },
+    en: {
+      appTitle: "Barcode & QR Generator",
+      appSubtitle: "20+ barcode formats · QR code · batch generation · 100% client-side, no data uploaded",
+      tabBarcode: "Barcode", tabQr: "QR Code", tabBatch: "Batch",
+      settings: "Settings",
+      barcodeFormat: "Barcode Format",
+      dataLabel: "Data",
+      dataPh: "Enter content to encode",
+      appearance: "Appearance",
+      barWidth: "Bar Width (module)", height: "Height", margin: "Margin",
+      fontSize: "Font Size", textMargin: "Text Margin",
+      textPosition: "Text Position", posBottom: "Below", posTop: "Above",
+      textAlign: "Text Align", alignCenter: "Center", alignLeft: "Left", alignRight: "Right",
+      displayValue: "Display Text",
+      dpiLabel: "Image Resolution (DPI)",
+      dpiHint: "Affects PNG export print size; default 300 (printing standard)",
+      dpiHintShort: "Affects PNG export print size",
+      barColor: "Bar Color", bgColor: "Background",
+      qrContent: "Data", qrContentHint: "Supports Chinese, URLs, any text",
+      qrDataPh: "Enter text, URL or any content",
+      eccLevel: "Error Correction", moduleSize: "Module Size", qrMargin: "Quiet Zone", modules: "modules",
+      fgColor: "Foreground", bgColor2: "Background",
+      batchSettingsTitle: "Batch Settings",
+      genType: "Generation Type", genBarcode: "Barcode", genQr: "QR Code",
+      contentList: "Content List", contentListHint: "One per line, paste multiple lines",
+      displayValueShort: "Display Text",
+      genBtn: "Generate",
+      preview: "Preview",
+      dlPng: "Download PNG", dlSvg: "Download SVG", printBtn: "Print", copySvg: "Copy SVG Code",
+      batchResult: "Batch Results ",
+      dlZipPng: "Download All PNG (ZIP)", dlZipSvg: "Download All SVG (ZIP)",
+      batchHint: "Paste multiple lines on the left, then click “Generate”.",
+      authorLine: "Author: 许嘉汇 Ethan · Powered by JsBarcode + qrcode-generator · 100% client-side, no data uploaded",
+      // dynamic
+      errBarcode: "Cannot generate — check that content matches the selected format",
+      errQr: "Content too long or cannot be encoded — lower the ECC level or reduce content",
+      errPng: "PNG export failed: ",
+      msgEnterBarcode: "Please enter content to generate a barcode",
+      msgEnterQr: "Please enter content for the QR code",
+      msgEnterLine: "Please enter at least one line.",
+      msgMaxBatch: "Max 500 at a time; ",
+      msgMaxBatch2: " lines entered, processing first 500 only.",
+      readoutFmtPrefix: "Format ", readoutLen: " · Content length ",
+      readoutQrPrefix: "QR code · ECC ", readoutQrLen: " · Content length ",
+      successPrefix: "Success ", successMismatch: " (some lines don't match the format)",
+      successSuffix: ""
+    }
+  };
+
+  var lang = (function () {
+    try { return localStorage.getItem("barcode_lang") || "zh"; } catch (e) { return "zh"; }
+  })();
+  function t(key) { return I18N[lang][key] !== undefined ? I18N[lang][key] : key; }
+
+  function applyI18n() {
+    document.documentElement.lang = (lang === "zh") ? "zh-CN" : "en";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (node) {
+      node.textContent = t(node.getAttribute("data-i18n"));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-ph]"), function (node) {
+      node.setAttribute("placeholder", t(node.getAttribute("data-i18n-ph")));
+    });
+    el("langToggle").textContent = (lang === "zh") ? "EN" : "中文";
+    // format hints
+    var f = FORMATS[fmtSel.value];
+    if (f) el("fmtHint").textContent = "(" + (lang === "zh" ? f.hint : f.hintEn) + ")";
+    var bf = FORMATS[el("batchFormat").value];
+    if (bf) el("batchFmtHint").textContent = "(" + (lang === "zh" ? bf.hint : bf.hintEn) + ")";
+  }
+
+  el("langToggle").addEventListener("click", function () {
+    lang = (lang === "zh") ? "en" : "zh";
+    try { localStorage.setItem("barcode_lang", lang); } catch (e) {}
+    applyI18n();
+    if (currentMode === "barcode") renderBarcode();
+    else if (currentMode === "qr") renderQr();
+    else updateBatchReadoutStatic();
+  });
+
   /* ============ Format registry ============ */
   var FORMATS = {
-    "UPC":        { label: "UPC-A",          example: "123456789012",  hint: "12 位数字" },
-    "UPCE":       { label: "UPC-E",          example: "01234565",      hint: "6/8 位数字" },
-    "EAN13":      { label: "EAN-13",         example: "5901234123457", hint: "12-13 位数字" },
-    "EAN8":       { label: "EAN-8",          example: "96385074",      hint: "7-8 位数字" },
-    "EAN5":       { label: "EAN-5 (附加)",    example: "12345",         hint: "5 位数字" },
-    "EAN2":       { label: "EAN-2 (附加)",    example: "12",            hint: "2 位数字" },
-    "CODE128":    { label: "CODE128 (自动)",  example: "Hello-123",     hint: "任意 ASCII" },
-    "CODE128A":   { label: "CODE128A",       example: "HELLO123",      hint: "大写+数字" },
-    "CODE128B":   { label: "CODE128B",       example: "Hello 123",     hint: "任意 ASCII" },
-    "CODE128C":   { label: "CODE128C",       example: "1234567890",    hint: "偶数位数字" },
-    "CODE39":     { label: "CODE39",         example: "CODE39",        hint: "字母数字" },
-    "ITF":        { label: "ITF (2 of 5)",   example: "1234567890",    hint: "偶数位数字" },
-    "ITF14":      { label: "ITF-14",         example: "1460123456789", hint: "13-14 位数字" },
-    "MSI":        { label: "MSI",            example: "123456",        hint: "数字" },
-    "MSI10":      { label: "MSI +10",        example: "123456",        hint: "数字" },
-    "MSI11":      { label: "MSI +11",        example: "123456",        hint: "数字" },
-    "MSI1010":    { label: "MSI +1010",      example: "123456",        hint: "数字" },
-    "MSI1110":    { label: "MSI +1110",      example: "123456",        hint: "数字" },
-    "pharmacode": { label: "Pharmacode",     example: "1234",          hint: "数字 (1-131070)" },
-    "codabar":    { label: "Codabar",        example: "A12345B",       hint: "A/B/C/D 起止" }
+    "UPC":        { label: "UPC-A",          example: "123456789012",  hint: "12 位数字", hintEn: "12 digits" },
+    "UPCE":       { label: "UPC-E",          example: "01234565",      hint: "6/8 位数字", hintEn: "6/8 digits" },
+    "EAN13":      { label: "EAN-13",         example: "5901234123457", hint: "12-13 位数字", hintEn: "12-13 digits" },
+    "EAN8":       { label: "EAN-8",          example: "96385074",      hint: "7-8 位数字", hintEn: "7-8 digits" },
+    "EAN5":       { label: "EAN-5 (附加)",    example: "12345",         hint: "5 位数字", hintEn: "5 digits" },
+    "EAN2":       { label: "EAN-2 (附加)",    example: "12",            hint: "2 位数字", hintEn: "2 digits" },
+    "CODE128":    { label: "CODE128 (自动)",  example: "Hello-123",     hint: "任意 ASCII", hintEn: "any ASCII" },
+    "CODE128A":   { label: "CODE128A",       example: "HELLO123",      hint: "大写+数字", hintEn: "upper+digits" },
+    "CODE128B":   { label: "CODE128B",       example: "Hello 123",     hint: "任意 ASCII", hintEn: "any ASCII" },
+    "CODE128C":   { label: "CODE128C",       example: "1234567890",    hint: "偶数位数字", hintEn: "even digits" },
+    "CODE39":     { label: "CODE39",         example: "CODE39",        hint: "字母数字", hintEn: "alphanumeric" },
+    "ITF":        { label: "ITF (2 of 5)",   example: "1234567890",    hint: "偶数位数字", hintEn: "even digits" },
+    "ITF14":      { label: "ITF-14",         example: "1460123456789", hint: "13-14 位数字", hintEn: "13-14 digits" },
+    "MSI":        { label: "MSI",            example: "123456",        hint: "数字", hintEn: "digits" },
+    "MSI10":      { label: "MSI +10",        example: "123456",        hint: "数字", hintEn: "digits" },
+    "MSI11":      { label: "MSI +11",        example: "123456",        hint: "数字", hintEn: "digits" },
+    "MSI1010":    { label: "MSI +1010",      example: "123456",        hint: "数字", hintEn: "digits" },
+    "MSI1110":    { label: "MSI +1110",      example: "123456",        hint: "数字", hintEn: "digits" },
+    "pharmacode": { label: "Pharmacode",     example: "1234",          hint: "数字 (1-131070)", hintEn: "digits (1-131070)" },
+    "codabar":    { label: "Codabar",        example: "A12345B",       hint: "A/B/C/D 起止", hintEn: "A/B/C/D start-stop" }
   };
 
   function fillFormatSelect(sel) {
@@ -450,45 +602,33 @@
   function injectDpi(pngBlob, dpi, cb) {
     var reader = new FileReader();
     reader.onload = function () {
-      var buf = reader.result; // ArrayBuffer
+      var buf = reader.result;
       var bytes = new Uint8Array(buf);
-      /* PNG signature: 8 bytes */
-      /* Find IEND chunk (last chunk before end) to insert pHYs before it */
       var len = bytes.length;
-      /* Scan for IEND */
       var iendPos = -1;
       for (var i = 8; i < len - 8; ) {
         var cLen = (bytes[i] << 24) | (bytes[i+1] << 16) | (bytes[i+2] << 8) | bytes[i+3];
         var cType = String.fromCharCode(bytes[i+4], bytes[i+5], bytes[i+6], bytes[i+7]);
         if (cType === "IEND") { iendPos = i; break; }
-        i += 12 + cLen; // 4(len) + 4(type) + data + 4(crc)
+        i += 12 + cLen;
       }
-      if (iendPos < 0) { cb(pngBlob); return; } /* fallback */
-
-      /* Build pHYs chunk: 9 bytes of data + 4 CRC = 13 bytes total overhead
-         Data: 4 bytes X ppm, 4 bytes Y ppm, 1 byte unit (1 = meter) */
-      var ppm = Math.round(dpi / 0.0254); // dots per inch -> pixels per meter
+      if (iendPos < 0) { cb(pngBlob); return; }
+      var ppm = Math.round(dpi / 0.0254);
       var phyData = new Uint8Array([
         (ppm >>> 24) & 0xff, (ppm >>> 16) & 0xff, (ppm >>> 8) & 0xff, ppm & 0xff,
         (ppm >>> 24) & 0xff, (ppm >>> 16) & 0xff, (ppm >>> 8) & 0xff, ppm & 0xff,
-        0x01  // unit = meter
+        0x01
       ]);
-
-      /* Calculate CRC over type(4) + data */
-      var crcInput = new Uint8Array([0x70,0x48,0x59,0x73].concat(Array.from(phyData))); // "pHYs"
+      var crcInput = new Uint8Array([0x70,0x48,0x59,0x73].concat(Array.from(phyData)));
       var crcVal = crc32(crcInput);
-
       var phyChunk = new Uint8Array([
-        0, 0, 0, 9,                          // length = 9
-        0x70, 0x48, 0x59, 0x73,              // type = "pHYs"
+        0, 0, 0, 9,
+        0x70, 0x48, 0x59, 0x73,
       ].concat(
         Array.from(phyData),
-        [(crcVal >>> 24) & 0xff, (crcVal >>> 16) & 0xff,
-         (crcVal >>> 8) & 0xff, crcVal & 0xff]
+        [(crcVal >>> 24) & 0xff, (crcVal >>> 16) & 0xff, (crcVal >>> 8) & 0xff, crcVal & 0xff]
       ));
-
-      /* Insert before IEND */
-      var out = new Uint8Array(len + 21); // original + pHYs chunk (21 bytes: 4+4+9+4)
+      var out = new Uint8Array(len + 21);
       out.set(bytes.subarray(0, iendPos), 0);
       out.set(phyChunk, iendPos);
       out.set(bytes.subarray(iendPos), iendPos + 21);
@@ -497,7 +637,6 @@
     reader.readAsArrayBuffer(pngBlob);
   }
 
-  /* CRC32 table & calc (for pHYs chunk) */
   var _crcTable = null;
   function makeCrcTable() {
     var t = new Uint32Array(256);
@@ -519,7 +658,7 @@
   function getQrDpi() { return parseInt(el("qrDpi").value, 10) || 300; }
   function getBatchDpi() { return parseInt(el("batchDpi").value, 10) || 300; }
 
-  /* ============ QR builder (manual SVG for full color control) ============ */
+  /* ============ QR builder ============ */
   function buildQrSvg(data, opts) {
     if (typeof qrcode.stringToBytes !== "undefined") {
       qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
@@ -546,11 +685,10 @@
       '<path fill="' + opts.dark + '" d="' + path + '"/></svg>';
   }
 
-  /* ============ Barcode SVG builder ============ */
   function buildBarcodeSvg(data, opts) {
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     JsBarcode(svg, data, opts);
-    return svg; // DOM node
+    return svg;
   }
 
   /* ==================================================================
@@ -582,15 +720,15 @@
     var data = el("data").value;
     var host = el("canvasHost"), errBox = el("error");
     errBox.style.display = "none"; host.innerHTML = "";
-    if (!data) { el("readout").textContent = "请输入内容以生成条形码"; lastBarcodeSvg = null; return; }
+    if (!data) { el("readout").textContent = t("msgEnterBarcode"); lastBarcodeSvg = null; return; }
     try {
       var svg = buildBarcodeSvg(data, barcodeOptions());
       host.appendChild(svg);
       lastBarcodeSvg = svg;
-      el("readout").textContent = "格式 " + FORMATS[fmtSel.value].label + " · 内容长度 " + data.length;
+      el("readout").textContent = t("readoutFmtPrefix") + FORMATS[fmtSel.value].label + t("readoutLen") + data.length;
     } catch (e) {
       errBox.style.display = "block";
-      errBox.textContent = "⚠ " + (e && e.message ? e.message : "无法生成，请检查内容与格式是否匹配");
+      errBox.textContent = "⚠ " + t("errBarcode");
       lastBarcodeSvg = null; el("readout").textContent = "";
     }
   }
@@ -600,7 +738,7 @@
     .forEach(function (id) { el(id).addEventListener("input", renderBarcode); });
   el("format").addEventListener("change", function () {
     var f = FORMATS[fmtSel.value];
-    el("fmtHint").textContent = f ? "(" + f.hint + ")" : "";
+    el("fmtHint").textContent = "(" + (lang === "zh" ? f.hint : f.hintEn) + ")";
     el("data").value = f.example;
     renderBarcode();
   });
@@ -626,17 +764,17 @@
     var data = el("qrData").value;
     var host = el("qrHost"), errBox = el("error");
     errBox.style.display = "none"; host.innerHTML = "";
-    if (!data) { el("readout").textContent = "请输入内容以生成二维码"; lastQrSvgString = null; return; }
+    if (!data) { el("readout").textContent = t("msgEnterQr"); lastQrSvgString = null; return; }
     try {
       var opts = qrOptions();
       if (isNaN(opts.margin)) opts.margin = 4;
       var svgStr = buildQrSvg(data, opts);
       host.innerHTML = svgStr;
       lastQrSvgString = svgStr;
-      el("readout").textContent = "二维码 · 纠错 " + opts.ecl + " · 内容长度 " + data.length;
+      el("readout").textContent = t("readoutQrPrefix") + opts.ecl + t("readoutQrLen") + data.length;
     } catch (e) {
       errBox.style.display = "block";
-      errBox.textContent = "⚠ " + (e && e.message ? e.message : "内容过长或无法编码，请降低纠错级别或减少内容");
+      errBox.textContent = "⚠ " + t("errQr");
       lastQrSvgString = null; el("readout").textContent = "";
     }
   }
@@ -644,7 +782,7 @@
     el(id).addEventListener("input", renderQr);
   });
 
-  /* ============ Single-mode download buttons (barcode OR qr) ============ */
+  /* ============ Single-mode download buttons ============ */
   var currentMode = "barcode";
 
   el("dlSvg").addEventListener("click", function () {
@@ -676,7 +814,7 @@
         }, "image/png");
       } catch (e) {
         el("error").style.display = "block";
-        el("error").textContent = "⚠ PNG 导出失败：" + (e.message || e);
+        el("error").textContent = "⚠ " + t("errPng") + (e.message || e);
       }
     }
   });
@@ -696,8 +834,9 @@
       : (lastBarcodeSvg ? new XMLSerializer().serializeToString(lastBarcodeSvg) : null);
     if (!xml) return;
     navigator.clipboard.writeText(xml).then(function () {
-      var b = el("copy"), t = b.textContent;
-      b.textContent = "已复制 ✓"; setTimeout(function () { b.textContent = t; }, 1500);
+      var b = el("copy"), t0 = b.textContent;
+      b.textContent = (lang === "zh") ? "已复制 ✓" : "Copied ✓";
+      setTimeout(function () { b.textContent = t0; }, 1500);
     });
   });
 
@@ -716,13 +855,17 @@
   batchType.addEventListener("change", updateBatchTypeUI);
   el("batchFormat").addEventListener("change", function () {
     var f = FORMATS[el("batchFormat").value];
-    el("batchFmtHint").textContent = f ? "(" + f.hint + ")" : "";
+    el("batchFmtHint").textContent = "(" + (lang === "zh" ? f.hint : f.hintEn) + ")";
   });
 
-  var batchItems = []; // {data, svg (string), ok}
+  var batchItems = [];
 
   function getLines() {
     return el("batchData").value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length; });
+  }
+
+  function updateBatchReadoutStatic() {
+    el("batchReadout").textContent = t("batchHint");
   }
 
   function generateBatch() {
@@ -730,14 +873,14 @@
     var grid = el("batchGrid"), errBox = el("batchError");
     errBox.style.display = "none"; grid.innerHTML = ""; batchItems = [];
     if (!lines.length) {
-      el("batchReadout").textContent = "请输入至少一行内容。";
+      el("batchReadout").textContent = t("msgEnterLine");
       el("dlZipPng").disabled = true; el("dlZipSvg").disabled = true;
       el("batchCount").textContent = "0";
       return;
     }
     if (lines.length > 500) {
       errBox.style.display = "block";
-      errBox.textContent = "⚠ 一次最多生成 500 个，当前 " + lines.length + " 行，仅处理前 500 个。";
+      errBox.textContent = "⚠ " + t("msgMaxBatch") + lines.length + t("msgMaxBatch2");
       lines = lines.slice(0, 500);
     }
 
@@ -769,15 +912,17 @@
       if (ok) {
         card.innerHTML = svgString + '<div class="cap">' + escapeHtml(line) + "</div>";
       } else {
-        card.innerHTML = '<div class="cap">✕ ' + escapeHtml(line) + "</div><div class=\"cap mini\">无法编码</div>";
+        card.innerHTML = '<div class="cap">✕ ' + escapeHtml(line) + "</div><div class=\"cap mini\">" +
+          (lang === "zh" ? "无法编码" : "cannot encode") + "</div>";
       }
       grid.appendChild(card);
       batchItems.push({ data: line, svg: svgString, ok: ok });
     });
 
     el("batchCount").textContent = String(batchItems.length);
-    el("batchReadout").textContent = "成功 " + okCount + " / " + batchItems.length + " 个" +
-      (okCount < batchItems.length ? "（部分内容与所选格式不匹配）" : "");
+    var mismatch = okCount < batchItems.length;
+    el("batchReadout").textContent = t("successPrefix") + okCount + " / " + batchItems.length +
+      (lang === "zh" ? (mismatch ? t("successMismatch") : t("successSuffix")) : (mismatch ? t("successMismatch") : ""));
     el("dlZipPng").disabled = okCount === 0;
     el("dlZipSvg").disabled = okCount === 0;
   }
@@ -806,18 +951,18 @@
     });
   });
 
-  /* ZIP: PNG (async conversion of each SVG) */
+  /* ZIP: PNG */
   el("dlZipPng").addEventListener("click", function () {
     var ok = batchItems.filter(function (it) { return it.ok; });
     if (!ok.length) return;
     var btn = el("dlZipPng"), orig = btn.textContent;
-    btn.disabled = true; btn.textContent = "转换中… 0/" + ok.length;
+    btn.disabled = true; btn.textContent = "… 0/" + ok.length;
     var zip = new JSZip(), used = {}, done = 0;
     var batchDpiVal = getBatchDpi();
     var tasks = ok.map(function (it, i) {
       return new Promise(function (resolve) {
         svgToPngBlob(it.svg, function (blob) {
-          done++; btn.textContent = "转换中… " + done + "/" + ok.length;
+          done++; btn.textContent = (lang === "zh" ? "转换中… " : "Converting… ") + done + "/" + ok.length;
           if (blob) {
             var base = slug(it.data); if (used[base]) { base += "_" + i; } used[base] = 1;
             zip.file(base + ".png", blob);
@@ -841,29 +986,26 @@
   function setMode(mode) {
     currentMode = mode;
     tabs.forEach(function (t) { t.classList.toggle("active", t.dataset.mode === mode); });
-    // settings sections
     el("barcodeSettings").classList.toggle("hidden", mode !== "barcode");
     el("qrSettings").classList.toggle("hidden", mode !== "qr");
     el("batchSettings").classList.toggle("hidden", mode !== "batch");
-    // preview sections
     var isBatch = mode === "batch";
     el("singlePreview").classList.toggle("hidden", isBatch);
     el("batchPreview").classList.toggle("hidden", !isBatch);
     el("wrap").classList.toggle("full", isBatch);
-    // within single preview, toggle host visibility
     el("canvasHost").classList.toggle("hidden", mode === "qr");
     el("qrHost").classList.toggle("hidden", mode !== "qr");
-    // render current
     if (mode === "barcode") renderBarcode();
     else if (mode === "qr") renderQr();
   }
   tabs.forEach(function (t) { t.addEventListener("click", function () { setMode(t.dataset.mode); }); });
 
   /* ============ Init ============ */
-  el("fmtHint").textContent = "(" + FORMATS[fmtSel.value].hint + ")";
+  el("fmtHint").textContent = "(" + (lang === "zh" ? FORMATS[fmtSel.value].hint : FORMATS[fmtSel.value].hintEn) + ")";
   el("data").value = FORMATS[fmtSel.value].example;
-  el("batchFmtHint").textContent = "(" + FORMATS[el("batchFormat").value].hint + ")";
+  el("batchFmtHint").textContent = "(" + (lang === "zh" ? FORMATS[el("batchFormat").value].hint : FORMATS[el("batchFormat").value].hintEn) + ")";
   updateBatchTypeUI();
+  applyI18n();
   renderBarcode();
   renderQr();
   setMode("barcode");
