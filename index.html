@@ -267,7 +267,7 @@
   // Format definitions: value -> {label, example, hint}
   var FORMATS = {
     "UPC":              { label: "UPC-A",          example: "123456789012", hint: "12 位数字" },
-    "UPCE":             { label: "UPC-E",          example: "12345678",     hint: "6/8 位数字" },
+    "UPCE":             { label: "UPC-E",          example: "01234565",     hint: "6/8 位数字" },
     "EAN13":            { label: "EAN-13",         example: "5901234123457", hint: "12-13 位数字" },
     "EAN8":             { label: "EAN-8",          example: "96385074",     hint: "7-8 位数字" },
     "EAN5":             { label: "EAN-5 (附加)",    example: "12345",        hint: "5 位数字" },
@@ -284,8 +284,8 @@
     "MSI11":            { label: "MSI +11",        example: "123456",       hint: "数字" },
     "MSI1010":          { label: "MSI +1010",      example: "123456",       hint: "数字" },
     "MSI1110":          { label: "MSI +1110",      example: "123456",       hint: "数字" },
-    "Pharmacode":       { label: "Pharmacode",     example: "1234",         hint: "数字 (1-131070)" },
-    "Codabar":          { label: "Codabar",        example: "A12345B",      hint: "A/B/C/D 起止" }
+    "pharmacode":       { label: "Pharmacode",     example: "1234",         hint: "数字 (1-131070)" },
+    "codabar":          { label: "Codabar",        example: "A12345B",      hint: "A/B/C/D 起止" }
   };
 
   var el = function (id) { return document.getElementById(id); };
